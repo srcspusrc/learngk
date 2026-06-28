@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboard · Study Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<!-- Firebase compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="username.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> Study Hub</div>
+    <div id="userWidget"></div>
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙 Dark</button>
+  </div>
+  <main>
+    <div class="breadcrumb"><a href="index.html">Study Hub</a> / Leaderboard</div>
+    <div class="hero">
+      <h1>🏆 Recent Scores</h1>
+      <p>The 10 most recent quiz attempts across all students.</p>
+    </div>
+
+    <table class="leaderboard-table" id="boardTable">
+      <thead>
+        <tr><th>#</th><th>Username</th><th>Quiz</th><th>Score</th><th>When</th></tr>
+      </thead>
+      <tbody id="boardBody">
+        <tr><td colspan="5" style="text-align:center; color:var(--text-dim); padding:24px;">Loading…</td></tr>
+      </tbody>
+    </table>
+
+    <footer class="encourage">
+      Not on here yet? <strong>Sign in and take a quiz</strong> to claim your spot.
+    </footer>
+  </main>
+  <script src="theme.js"></script>
+  <script>
+    getRecentAttempts(10).then(function (attempts) {
+      const body = document.getElementById('boardBody');
+      if (!attempts.length) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-dim); padding:24px;">No quiz attempts yet — be the first!</td></tr>';
+        return;
+      }
+      body.innerHTML = attempts.map(function (a, i) {
+        const when = a.takenAt && a.takenAt.toDate
+          ? a.takenAt.toDate().toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : '—';
+        return `<tr>
+          <td class="rank">#${i + 1}</td>
+          <td>${escapeHtmlU(a.username)}</td>
+          <td>${escapeHtmlU(a.quizId)}</td>
+          <td><span class="score-pill">${a.score}%</span></td>
+          <td style="color:var(--text-dim); font-size:0.82rem;">${when}</td>
+        </tr>`;
+      }).join('');
+    }).catch(function (err) {
+      document.getElementById('boardBody').innerHTML =
+        '<tr><td colspan="5" style="text-align:center; color:var(--text-dim); padding:24px;">Could not load leaderboard. Check your Firebase setup.</td></tr>';
+      console.error(err);
+    });
+  </script>
+</body>
+</html>
